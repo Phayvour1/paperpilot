@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * PaperPilot design tokens.
+ * Ink + warm paper neutrals, a confident cobalt primary and a "highlighter" lime accent.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0eee7;
+  --foreground: #0d1017;
+  --muted: #5d6472;
+  --subtle: #8a909c;
+  --border: #e3e0d6;
+  --border-strong: #cfcbbf;
+  --primary: #2f4bff;
+  --primary-hover: #2038e0;
+  --primary-soft: #e8ebff;
+  --primary-foreground: #ffffff;
+  --accent: #c9f458;
+  --accent-ink: #1d2a00;
+  --success: #12804a;
+  --success-soft: #e3f5ea;
+  --warning: #a35a00;
+  --warning-soft: #fff1d6;
+  --warning-border: #f3c66b;
+  --danger: #c8283a;
+  --danger-soft: #fde8ea;
+  --ring: rgb(47 75 255 / 0.35);
+  --grid-line: rgb(13 16 23 / 0.06);
+  --shadow-color: 30 28 20;
+
+  /* chart roles (validated reference palette, light) */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+}
+
+.dark {
+  --background: #0a0c11;
+  --surface: #11141b;
+  --surface-2: #171b24;
+  --foreground: #eceef3;
+  --muted: #9aa1b0;
+  --subtle: #6c7383;
+  --border: #232835;
+  --border-strong: #323949;
+  --primary: #6b82ff;
+  --primary-hover: #8496ff;
+  --primary-soft: #1a2150;
+  --primary-foreground: #0a0c11;
+  --accent: #d4ff5e;
+  --accent-ink: #1d2a00;
+  --success: #3ccf86;
+  --success-soft: #0f2a1d;
+  --warning: #ffb547;
+  --warning-soft: #2c2110;
+  --warning-border: #6b4a12;
+  --danger: #ff6b7a;
+  --danger-soft: #2f1418;
+  --ring: rgb(107 130 255 / 0.45);
+  --grid-line: rgb(255 255 255 / 0.05);
+  --shadow-color: 0 0 0;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.18);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-color) / 0.06), 0 24px 60px -24px rgb(var(--shadow-color) / 0.35);
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle engineering-paper grid used behind hero sections. */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Highlighter underline for display words. */
+.highlight {
+  background: linear-gradient(transparent 62%, color-mix(in oklab, var(--accent) 85%, transparent) 62%, color-mix(in oklab, var(--accent) 85%, transparent) 92%, transparent 92%);
+  padding: 0 0.08em;
+}
+
+.dark .highlight {
+  background: none;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

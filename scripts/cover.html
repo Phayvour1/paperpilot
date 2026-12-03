@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PaperPilot — cover</title>
+    <!-- Rendered to screenshots/cover.png (1600×1200) by scripts/screenshots.ts -->
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1600px; height: 1200px; overflow: hidden; }
+      body {
+        font-family: -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+        color: #f4f4f1;
+        background: #0d0f14;
+        position: relative;
+        -webkit-font-smoothing: antialiased;
+      }
+      .grid {
+        position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+      }
+      .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+      .glow.a { width: 900px; height: 600px; left: 520px; top: 380px; background: rgba(47, 75, 255, 0.55); }
+      .glow.b { width: 420px; height: 320px; left: -60px; top: -80px; background: rgba(201, 244, 88, 0.16); }
+
+      header { position: absolute; left: 88px; top: 76px; right: 88px; }
+      .brand { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 650; letter-spacing: -0.02em; }
+      .mark { width: 44px; height: 44px; border-radius: 12px; background: #c9f458; display: grid; place-items: center; }
+      .mark svg { width: 24px; height: 24px; }
+      .pill { margin-left: 14px; font-size: 14px; font-weight: 500; color: #c9f458; border: 1px solid rgba(201,244,88,0.35); border-radius: 999px; padding: 5px 12px; letter-spacing: 0; }
+      h1 { margin-top: 40px; font-size: 92px; line-height: 0.98; font-weight: 700; letter-spacing: -0.045em; }
+      h1 em {
+        font-family: "Instrument Serif", "New York", "Iowan Old Style", Georgia, serif;
+        font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: #c9f458;
+      }
+      .tagline { margin-top: 26px; max-width: 760px; font-size: 24px; line-height: 1.45; color: rgba(244,244,241,0.72); }
+      .chips { position: absolute; right: 0; top: 118px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+      .chip { font-size: 17px; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(244,244,241,0.9); display: flex; gap: 10px; align-items: center; }
+      .chip i { width: 8px; height: 8px; border-radius: 50%; background: #c9f458; display: inline-block; }
+
+      .browser { position: absolute; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 40px 100px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.12); }
+      .browser .bar { height: 34px; background: #ebeae4; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+      .browser .bar span { width: 11px; height: 11px; border-radius: 50%; background: #d4d3cc; }
+      .browser .bar .url { margin-left: 18px; flex: 0 0 340px; height: 20px; border-radius: 6px; background: #f7f6f2; font-size: 11px; color: #777; display: flex; align-items: center; padding-left: 10px; }
+      .browser img { display: block; width: 100%; }
+
+      .main { left: 88px; top: 520px; width: 1060px; }
+      .back { left: 700px; top: 452px; width: 820px; opacity: 0.9; transform: rotate(2deg); }
+
+      .phone { position: absolute; right: 74px; top: 590px; width: 270px; padding: 10px; border-radius: 44px; background: #1b1d22; box-shadow: 0 40px 90px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.14); }
+      .phone img { display: block; width: 100%; border-radius: 34px; }
+
+      footer { position: absolute; left: 88px; bottom: 44px; font-size: 15px; color: rgba(244,244,241,0.55); display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow a"></div>
+    <div class="glow b"></div>
+
+    <header>
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0d0f14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4z" /></svg>
+        </div>
+        PaperPilot
+        <span class="pill">AI document extraction &amp; automation</span>
+      </div>
+      <h1>Paperwork in.<br /><em>Clean data out.</em></h1>
+      <p class="tagline">Invoices, receipts, bank statements and POs — read by Claude, checked for errors and duplicates, approved by a human, sent to your stack.</p>
+      <div class="chips">
+        <div class="chip"><i></i>Field-level confidence + source text</div>
+        <div class="chip"><i></i>Totals &amp; duplicate checks</div>
+        <div class="chip"><i></i>Rules → Slack, Sheets, webhooks</div>
+        <div class="chip"><i></i>Next.js · TypeScript · Claude API</div>
+      </div>
+    </header>
+
+    <div class="browser back">
+      <div class="bar"><span></span><span></span><span></span><div class="url">localhost:3000/app/insights</div></div>
+      <img src="../screenshots/insights.png" alt="" />
+    </div>
+    <div class="browser main">
+      <div class="bar"><span></span><span></span><span></span><div class="url">localhost:3000/app/doc/hp-5521</div></div>
+      <img src="../screenshots/review.png" alt="" />
+    </div>
+    <div class="phone"><img src="../screenshots/mobile-documents.png" alt="" /></div>
+  </body>
+</html>
