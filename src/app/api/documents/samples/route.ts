@@ -2,7 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { after } from "next/server";
 import { z } from "zod";
-import { jsonError, newDocumentRecord } from "@/lib/api";
+import { jsonError, newDocumentRecord, workspaceOf } from "@/lib/api";
+import { unauthorized } from "@/lib/auth/session";
 import { isLiveMode } from "@/lib/config";
 import { processDocuments } from "@/lib/extraction/pipeline";
 import { clientIp, takeTokens } from "@/lib/rate-limit";
@@ -13,7 +14,7 @@ export const maxDuration = 300;
 
 const Body = z.object({ sampleIds: z.array(z.string()).max(20).optional() });
 
-/** Queue bundled sample documents for extraction (the "Try sample documents" button). */
+/** Queue bundled sample documents for extraction (the "Load sample documents" button). */
 export async function GET() {
   return Response.json({
     samples: FEATURED_SAMPLES.map((s) => ({ id: s.id, fileName: s.fileName, docType: s.docType, blurb: s.blurb, url: sampleFileUrl(s), format: s.format })),
@@ -21,6 +22,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const ws = workspaceOf(request);
+  if (!ws) return unauthorized();
   const parsed = Body.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return jsonError("Invalid request body.", 400);
 
@@ -31,7 +34,7 @@ export async function POST(request: Request) {
   // Live mode spends real tokens, so samples count against the same rate limit as uploads.
   if (isLiveMode()) {
     const limit = takeTokens(`extract:${clientIp(request.headers)}`, samples.length);
-    if (!limit.ok) return jsonError(`Rate limit reached — try again in ${Math.ceil(limit.retryAfterSec / 60)} min.`, 429);
+    if (!limit.ok) return jsonError(`Upload limit reached. Try again in ${Math.ceil(limit.retryAfterSec / 60)} min.`, 429);
   }
 
   const records = await Promise.all(
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
       });
     }),
   );
-  await getRepository().createDocuments(records);
-  after(() => processDocuments(records.map((r) => r.id)));
+  await getRepository(ws).createDocuments(records);
+  after(() => processDocuments(ws, records.map((r) => r.id)));
   return Response.json({ created: records.map((r) => r.id) }, { status: 202 });
 }

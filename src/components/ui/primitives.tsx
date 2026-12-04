@@ -3,22 +3,22 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-border bg-surface shadow-soft", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-border bg-surface", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex items-start justify-between gap-4 border-b border-border px-5 py-4", className)} {...props} />;
+  return <div className={cn("flex items-start justify-between gap-4 border-b border-border px-4 py-3", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
-  return <h3 className={cn("text-[15px] font-semibold tracking-tight", className)} {...props} />;
+  return <h3 className={cn("text-[14px] font-semibold tracking-[-0.01em]", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("mt-0.5 text-[13px] text-muted", className)} {...props} />;
+  return <p className={cn("mt-0.5 text-[12.5px] text-muted", className)} {...props} />;
 }
 
-export const badgeVariants = cva("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] font-medium leading-5 whitespace-nowrap [&_svg]:size-3", {
+export const badgeVariants = cva("inline-flex items-center gap-1 rounded-sm border px-1.5 py-px text-[11.5px] font-medium leading-5 whitespace-nowrap [&_svg]:size-3", {
   variants: {
     tone: {
       neutral: "border-border bg-surface-2 text-muted",
@@ -38,7 +38,7 @@ export function Badge({ className, tone, ...props }: ComponentProps<"span"> & Va
 }
 
 const fieldBase =
-  "w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-subtle transition-shadow focus:outline-none focus:ring-4 focus:ring-[var(--ring)] focus:border-primary disabled:opacity-60";
+  "w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-subtle transition-shadow focus:outline-none focus:ring-3 focus:ring-[var(--ring)] focus:border-primary disabled:opacity-60";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(fieldBase, "h-9", className)} {...props} />;

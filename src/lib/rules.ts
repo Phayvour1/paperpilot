@@ -28,7 +28,7 @@ export const OPERATOR_LABELS: Record<RuleOperator, string> = {
 export const ACTION_LABELS: Record<RuleActionType, string> = {
   slack_approval: "Send to Slack for approval",
   webhook: "POST to webhook (Zapier / n8n / Make)",
-  google_sheets: "Append row to Google Sheets",
+  google_sheets: "Append row to Google Sheets (preview)",
   auto_approve: "Auto-approve",
   flag_review: "Flag for manual review",
 };

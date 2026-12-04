@@ -4,33 +4,39 @@
 
 /*
  * PaperPilot design tokens.
- * Ink + warm paper neutrals, a confident cobalt primary and a "highlighter" lime accent.
+ * Ledger white and ink neutrals, one cobalt for action, and plain green/amber/red for state.
+ * Corners are tight and numbers are monospaced: it should read like a finance tool.
  */
 :root {
-  --background: #f6f5f0;
+  --background: #f7f7f5;
   --surface: #ffffff;
-  --surface-2: #f0eee7;
-  --foreground: #0d1017;
-  --muted: #5d6472;
-  --subtle: #8a909c;
-  --border: #e3e0d6;
-  --border-strong: #cfcbbf;
-  --primary: #2f4bff;
-  --primary-hover: #2038e0;
-  --primary-soft: #e8ebff;
+  --surface-2: #f1f1ee;
+  --foreground: #0b0f14;
+  --muted: #58606c;
+  --subtle: #8a909a;
+  --border: #e4e4df;
+  --border-strong: #cfcfc8;
+  --primary: #1d3fd6;
+  --primary-hover: #1633b5;
+  --primary-soft: #ebeffd;
   --primary-foreground: #ffffff;
-  --accent: #c9f458;
-  --accent-ink: #1d2a00;
-  --success: #12804a;
-  --success-soft: #e3f5ea;
-  --warning: #a35a00;
-  --warning-soft: #fff1d6;
-  --warning-border: #f3c66b;
-  --danger: #c8283a;
-  --danger-soft: #fde8ea;
-  --ring: rgb(47 75 255 / 0.35);
-  --grid-line: rgb(13 16 23 / 0.06);
-  --shadow-color: 30 28 20;
+  --accent: #dfe6fd;
+  --accent-ink: #13277f;
+  --success: #0f7a45;
+  --success-soft: #e4f4ea;
+  --warning: #9a5300;
+  --warning-soft: #fdf1dc;
+  --warning-border: #efc677;
+  --danger: #c22536;
+  --danger-soft: #fce9eb;
+  --ring: rgb(29 63 214 / 0.3);
+  --ink: #0b0f14;
+  --ink-2: #131922;
+  --ink-3: #1b2330;
+  --ink-border: #252e3b;
+  --ink-foreground: #eef0f4;
+  --ink-muted: #8d96a5;
+  --shadow-color: 15 20 30;
 
   /* chart roles (validated reference palette, light) */
   --series-1: #257de0;
@@ -44,29 +50,34 @@
 }
 
 .dark {
-  --background: #0a0c11;
-  --surface: #11141b;
-  --surface-2: #171b24;
-  --foreground: #eceef3;
-  --muted: #9aa1b0;
-  --subtle: #6c7383;
-  --border: #232835;
-  --border-strong: #323949;
-  --primary: #6b82ff;
-  --primary-hover: #8496ff;
-  --primary-soft: #1a2150;
-  --primary-foreground: #0a0c11;
-  --accent: #d4ff5e;
-  --accent-ink: #1d2a00;
-  --success: #3ccf86;
-  --success-soft: #0f2a1d;
-  --warning: #ffb547;
-  --warning-soft: #2c2110;
+  --background: #090c10;
+  --surface: #10141a;
+  --surface-2: #161b23;
+  --foreground: #eceef2;
+  --muted: #9aa1ad;
+  --subtle: #6b7280;
+  --border: #222833;
+  --border-strong: #303846;
+  --primary: #6f86ff;
+  --primary-hover: #8a9bff;
+  --primary-soft: #172045;
+  --primary-foreground: #090c10;
+  --accent: #1c2650;
+  --accent-ink: #c9d3ff;
+  --success: #3cc983;
+  --success-soft: #0e271b;
+  --warning: #f5b04a;
+  --warning-soft: #2a200f;
   --warning-border: #6b4a12;
   --danger: #ff6b7a;
-  --danger-soft: #2f1418;
-  --ring: rgb(107 130 255 / 0.45);
-  --grid-line: rgb(255 255 255 / 0.05);
+  --danger-soft: #2d1418;
+  --ring: rgb(111 134 255 / 0.4);
+  --ink: #05070a;
+  --ink-2: #0d1116;
+  --ink-3: #141a22;
+  --ink-border: #222a35;
+  --ink-foreground: #eef0f4;
+  --ink-muted: #8d96a5;
   --shadow-color: 0 0 0;
 
   --series-1: #338ced;
@@ -101,10 +112,20 @@
   --color-warning-border: var(--warning-border);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-instrument-serif), Georgia, serif;
-  --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.18);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-border: var(--ink-border);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.05);
   --shadow-lift: 0 2px 4px rgb(var(--shadow-color) / 0.06), 0 24px 60px -24px rgb(var(--shadow-color) / 0.35);
   --animate-marquee: marquee 38s linear infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
@@ -132,7 +153,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
@@ -144,29 +164,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle engineering-paper grid used behind hero sections. */
-.bg-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
+/* Figures: monospaced, tabular, slightly tightened. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
-}
-
-/* Highlighter underline for display words. */
-.highlight {
-  background: linear-gradient(transparent 62%, color-mix(in oklab, var(--accent) 85%, transparent) 62%, color-mix(in oklab, var(--accent) 85%, transparent) 92%, transparent 92%);
-  padding: 0 0.08em;
-}
-
-.dark .highlight {
-  background: none;
-  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

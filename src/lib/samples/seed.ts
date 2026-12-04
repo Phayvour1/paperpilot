@@ -114,7 +114,7 @@ function seededActivity(): ActivityEntry[] {
       kind: "sheets",
       status: "simulated",
       title: "Appended 1 row to “AP Ledger 2026”",
-      detail: "Rule “Append approved invoices to the AP ledger” — Google Sheets runs as a documented stub in this demo.",
+      detail: "Rule “Append approved invoices to the AP ledger”. Google Sheets delivery is in preview, so the row was recorded here instead.",
       documentId: null,
     },
     {
@@ -129,16 +129,23 @@ function seededActivity(): ActivityEntry[] {
   ];
 }
 
+const DEFAULT_INTEGRATIONS = () => ({
+  webhook: { enabled: false, url: "", secret: "", sendOnApprove: true },
+  slack: { enabled: false, webhookUrl: "", channel: "#finance-approvals" },
+  googleSheets: { enabled: false, spreadsheetId: "", sheetName: "AP Ledger 2026" },
+});
+
+/** A new company's workspace: nothing uploaded yet, no rules switched on. */
+export function buildEmptyWorkspace(): DatabaseShape {
+  return { version: DB_VERSION, documents: [], rules: [], integrations: DEFAULT_INTEGRATIONS(), activity: [] };
+}
+
 export function buildSeed(): DatabaseShape {
   return {
     version: DB_VERSION,
     documents: seededDocuments(),
     rules: seededRules(),
-    integrations: {
-      webhook: { enabled: false, url: "", secret: "", sendOnApprove: true },
-      slack: { enabled: false, webhookUrl: "", channel: "#finance-approvals" },
-      googleSheets: { enabled: false, spreadsheetId: "", sheetName: "AP Ledger 2026" },
-    },
+    integrations: DEFAULT_INTEGRATIONS(),
     activity: seededActivity(),
   };
 }

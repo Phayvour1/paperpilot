@@ -52,7 +52,7 @@ function ChartTooltip({ active, payload, label, currency, formatLabel }: Tooltip
   const rows = payload.filter((p) => Number(p.value) > 0);
   const total = rows.reduce((a, p) => a + Number(p.value), 0);
   return (
-    <div className="min-w-[200px] rounded-xl border border-border bg-surface px-3 py-2.5 text-[12.5px] shadow-lift">
+    <div className="min-w-[200px] rounded-md border border-border bg-surface px-3 py-2.5 text-[12.5px]">
       <div className="mb-1.5 font-semibold">{formatLabel ? formatLabel(String(label)) : String(label)}</div>
       {rows.map((p) => (
         <div key={String(p.dataKey)} className="flex items-center justify-between gap-4 py-0.5">
@@ -77,7 +77,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub: string
   return (
     <Card className="px-5 py-4">
       <div className="text-[12.5px] text-muted">{label}</div>
-      <div className="mt-1.5 text-[28px] leading-none font-semibold tracking-[-0.03em] tabular">{value}</div>
+      <div className="mt-1.5 text-[26px] leading-none font-semibold tracking-[-0.03em] tabular">{value}</div>
       <div className="mt-2 text-[12px] text-subtle">{sub}</div>
     </Card>
   );
@@ -138,8 +138,8 @@ export function InsightsWorkspace() {
   return (
     <>
       <PageHeader
-        title="Insights"
-        description="Spend analytics built from extracted invoices and receipts."
+        title="Spend"
+        description="Built from the invoices and receipts in this workspace."
         actions={
           <>
             <Segmented label="Scope" value={scope} onChange={setScope} options={[{ value: "all", label: "All extracted" }, { value: "approved", label: "Approved" }]} />
@@ -150,7 +150,7 @@ export function InsightsWorkspace() {
       <div className="mx-auto max-w-[1400px] space-y-5 px-4 py-5 sm:px-8 sm:py-7">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Total spend" value={data ? compact(model.total) : "–"} sub={`${model.spendDocs.length} invoices & receipts · ${model.currencies.size} currencies`} />
-          <Stat label="Average document" value={data && model.spendDocs.length ? compact(model.total / model.spendDocs.length) : "–"} sub={`Converted to ${base} at fixed demo rates`} />
+          <Stat label="Average document" value={data && model.spendDocs.length ? compact(model.total / model.spendDocs.length) : "–"} sub={`Converted to ${base} at reference rates`} />
           <Stat label="Documents processed" value={data ? String(model.extracted.length) : "–"} sub={`Avg. confidence ${formatPercent(model.avgConfidence)}`} />
           <Stat label="Flagged before approval" value={data ? String(model.flagged) : "–"} sub="Totals, duplicates or low confidence" />
         </div>
@@ -170,7 +170,7 @@ export function InsightsWorkspace() {
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px] tabular">
                   <thead>
-                    <tr className="border-b border-border text-left text-[11.5px] text-subtle uppercase">
+                    <tr className="border-b border-border text-left text-[11.5px] text-muted">
                       <th className="py-2 font-medium">Month</th>
                       {model.categories.map((c) => (
                         <th key={c} className="px-2 text-right font-medium">
@@ -185,7 +185,7 @@ export function InsightsWorkspace() {
                         <td className="py-2 font-medium">{formatMonth(String(row.month))}</td>
                         {model.categories.map((c) => (
                           <td key={c} className="px-2 text-right font-mono">
-                            {Number(row[c]) ? compact(Number(row[c])) : "—"}
+                            {Number(row[c]) ? compact(Number(row[c])) : "–"}
                           </td>
                         ))}
                       </tr>
@@ -281,7 +281,7 @@ export function InsightsWorkspace() {
           </Card>
         </div>
         <p className="text-[12px] text-subtle">
-          Bank statements and purchase orders are excluded from spend. Amounts are converted with fixed demo FX rates (1 USD = ₦1,550 = £0.79).
+          Bank statements and purchase orders are excluded from spend. Amounts are converted at fixed reference rates (1 USD = ₦1,550 = £0.79), not live market rates.
         </p>
       </div>
     </>

@@ -1,17 +1,19 @@
-import { promises as fs } from "node:fs";
 import { after, connection } from "next/server";
 import { z } from "zod";
 import { needsReview, computeChecks } from "@/lib/checks";
-import { getView, jsonError } from "@/lib/api";
+import { getView, jsonError, workspaceOf } from "@/lib/api";
+import { unauthorized } from "@/lib/auth/session";
 import { runAutomations } from "@/lib/integrations/automation";
 import { getRepository } from "@/lib/repository";
-import { uploadPath } from "@/lib/storage";
+import { deleteUpload } from "@/lib/storage";
 import type { DocumentRecord } from "@/lib/types";
 
-export async function GET(_request: Request, ctx: RouteContext<"/api/documents/[id]">) {
+export async function GET(request: Request, ctx: RouteContext<"/api/documents/[id]">) {
   await connection();
+  const ws = workspaceOf(request);
+  if (!ws) return unauthorized();
   const { id } = await ctx.params;
-  const view = await getView(id);
+  const view = await getView(ws, id);
   return view ? Response.json({ document: view }) : jsonError("Document not found.", 404);
 }
 
@@ -36,11 +38,13 @@ const PatchBody = z.object({
 
 /** Save reviewer edits and/or approve, reject or reopen a document. */
 export async function PATCH(request: Request, ctx: RouteContext<"/api/documents/[id]">) {
+  const ws = workspaceOf(request);
+  if (!ws) return unauthorized();
   const { id } = await ctx.params;
   const parsed = PatchBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Invalid request body.", 400, { issues: parsed.error.issues });
   const body = parsed.data;
-  const repo = getRepository();
+  const repo = getRepository(ws);
 
   const existing = await repo.getDocument(id);
   if (!existing) return jsonError("Document not found.", 404);
@@ -75,20 +79,22 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/documents/
       kind: "review",
       status: "success",
       title: body.action === "approve" ? "Document approved" : "Document rejected",
-      detail: `${existing.fileName}${body.note ? ` — “${body.note}”` : ""}`,
+      detail: `${existing.fileName}${body.note ? `: “${body.note}”` : ""}`,
     });
   }
-  if (body.action === "approve") after(() => runAutomations(id, "approved"));
+  if (body.action === "approve") after(() => runAutomations(ws, id, "approved"));
 
-  return updated ? Response.json({ document: await getView(id) }) : jsonError("Document not found.", 404);
+  return updated ? Response.json({ document: await getView(ws, id) }) : jsonError("Document not found.", 404);
 }
 
-export async function DELETE(_request: Request, ctx: RouteContext<"/api/documents/[id]">) {
+export async function DELETE(request: Request, ctx: RouteContext<"/api/documents/[id]">) {
+  const ws = workspaceOf(request);
+  if (!ws) return unauthorized();
   const { id } = await ctx.params;
-  const repo = getRepository();
+  const repo = getRepository(ws);
   const doc = await repo.getDocument(id);
   if (!doc) return jsonError("Document not found.", 404);
   await repo.deleteDocument(id);
-  if (doc.fileUrl.startsWith("/api/files/")) await fs.unlink(uploadPath(doc.id, doc.mimeType)).catch(() => undefined);
+  await deleteUpload(ws, doc).catch(() => undefined);
   return new Response(null, { status: 204 });
 }

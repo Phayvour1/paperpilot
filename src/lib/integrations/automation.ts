@@ -7,8 +7,8 @@ import { ACTION_LABELS, ruleMatches } from "../rules";
 import type { AutomationRule, DocumentView } from "../types";
 import { deliverJson } from "./webhook";
 
-async function loadView(id: string): Promise<DocumentView | null> {
-  const repo = getRepository();
+async function loadView(workspace: string, id: string): Promise<DocumentView | null> {
+  const repo = getRepository(workspace);
   const all = await repo.listDocuments();
   const doc = all.find((d) => d.id === id);
   return doc ? toView(doc, all) : null;
@@ -19,8 +19,8 @@ function docLine(doc: DocumentView) {
   return `${s.vendor ?? doc.fileName} · ${s.documentNumber ?? "no number"} · ${formatMoney(s.total, s.currency)}`;
 }
 
-async function executeRule(rule: AutomationRule, doc: DocumentView) {
-  const repo = getRepository();
+async function executeRule(workspace: string, rule: AutomationRule, doc: DocumentView) {
+  const repo = getRepository(workspace);
   const integrations = await repo.getIntegrations();
   const base = { documentId: doc.id };
 
@@ -31,7 +31,7 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
         const res = await deliverJson(
           integrations.slack.webhookUrl,
           {
-            text: `:receipt: Approval needed — ${docLine(doc)}`,
+            text: `:receipt: Approval needed: ${docLine(doc)}`,
             blocks: [
               { type: "section", text: { type: "mrkdwn", text: `*Approval needed* (rule: _${rule.name}_)\n${docLine(doc)}` } },
             ],
@@ -51,7 +51,7 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
           kind: "slack",
           status: "simulated",
           title: `Approval request posted to ${channel}`,
-          detail: `${docLine(doc)} — add a Slack incoming-webhook URL on this page to send it for real.`,
+          detail: `${docLine(doc)}. Add a Slack incoming-webhook URL in Automations to deliver it to Slack.`,
         });
       }
       return;
@@ -69,7 +69,7 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
         ...base,
         kind: "webhook",
         status: res.ok ? "success" : "failed",
-        title: `Webhook ${res.ok ? "delivered" : "failed"} — HTTP ${res.status ?? "error"}`,
+        title: `Webhook ${res.ok ? "delivered" : "failed"} (HTTP ${res.status ?? "error"})`,
         detail: res.error ?? `${docLine(doc)} · ${res.durationMs} ms`,
       });
       return;
@@ -81,7 +81,7 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
         kind: "sheets",
         status: "simulated",
         title: `Appended 1 row to “${sheet}”`,
-        detail: `${docLine(doc)} — Google Sheets runs as a documented stub in this demo.`,
+        detail: `${docLine(doc)}. Google Sheets delivery is in preview, so the row was recorded here instead.`,
       });
       return;
     }
@@ -92,7 +92,7 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
       }
       await repo.updateDocument(doc.id, (d) => ({ ...d, status: "approved", reviewedAt: new Date().toISOString(), reviewNote: `Auto-approved by rule “${rule.name}”` }));
       await repo.addActivity({ ...base, kind: "review", status: "success", title: "Auto-approved", detail: docLine(doc) });
-      await runAutomations(doc.id, "approved");
+      await runAutomations(workspace, doc.id, "approved");
       return;
     }
     case "flag_review": {
@@ -104,10 +104,10 @@ async function executeRule(rule: AutomationRule, doc: DocumentView) {
 }
 
 /** Run every enabled rule for a trigger against one document. Never throws. */
-export async function runAutomations(documentId: string, trigger: AutomationRule["trigger"]) {
-  const repo = getRepository();
+export async function runAutomations(workspace: string, documentId: string, trigger: AutomationRule["trigger"]) {
+  const repo = getRepository(workspace);
   try {
-    const doc = await loadView(documentId);
+    const doc = await loadView(workspace, documentId);
     if (!doc) return;
     const rules = (await repo.listRules()).filter((r) => r.enabled && r.trigger === trigger);
 
@@ -115,20 +115,20 @@ export async function runAutomations(documentId: string, trigger: AutomationRule
       if (!ruleMatches(rule, doc)) continue;
       await repo.saveRule({ ...rule, runCount: rule.runCount + 1, lastTriggeredAt: new Date().toISOString() });
       await repo.addActivity({ documentId, kind: "rule", status: "success", title: `Rule matched: ${rule.name}`, detail: `${ACTION_LABELS[rule.action.type]} · ${docLine(doc)}` });
-      await executeRule(rule, (await loadView(documentId)) ?? doc);
+      await executeRule(workspace, rule, (await loadView(workspace, documentId)) ?? doc);
     }
 
     // Destination-level setting: push every approval to the webhook.
     if (trigger === "approved") {
       const { webhook } = await repo.getIntegrations();
       if (webhook.enabled && webhook.sendOnApprove && webhook.url) {
-        const fresh = (await loadView(documentId)) ?? doc;
+        const fresh = (await loadView(workspace, documentId)) ?? doc;
         const res = await deliverJson(webhook.url, { event: "document.approved", document: toPayload(fresh) }, { secret: webhook.secret, event: "document.approved" });
         await repo.addActivity({
           documentId,
           kind: "webhook",
           status: res.ok ? "success" : "failed",
-          title: `Webhook ${res.ok ? "delivered" : "failed"} — HTTP ${res.status ?? "error"}`,
+          title: `Webhook ${res.ok ? "delivered" : "failed"} (HTTP ${res.status ?? "error"})`,
           detail: res.error ?? `document.approved · ${docLine(fresh)} · ${res.durationMs} ms`,
         });
       }

@@ -73,7 +73,7 @@ function PdfPage({ pdf, pageNumber, info, highlight }: { pdf: PDFDocumentProxy; 
   }, [hits]);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-md bg-white shadow-lift" style={{ aspectRatio: `${info.width} / ${info.height}` }}>
+    <div className="relative w-full overflow-hidden rounded-md bg-white" style={{ aspectRatio: `${info.width} / ${info.height}` }}>
       <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-label={`Page ${pageNumber}`} />
       {hits.map((b, i) => (
         <div
@@ -188,7 +188,7 @@ export function DocumentPreview({ url, mimeType, highlight, fileName }: { url: s
         ) : (
           <div className="mx-auto transition-[width]" style={{ width: `${zoom * 100}%` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- user uploads of arbitrary size; next/image adds nothing here */}
-            <img src={url} alt={fileName} className="w-full rounded-md shadow-lift transition-transform" style={{ transform: `rotate(${rotation}deg)` }} />
+            <img src={url} alt={fileName} className="w-full rounded-md transition-transform" style={{ transform: `rotate(${rotation}deg)` }} />
           </div>
         )}
       </div>

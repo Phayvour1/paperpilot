@@ -30,8 +30,8 @@ function matchesStatus(status: DocumentStatus, filter: StatusFilter) {
 function FileIcon({ doc }: { doc: DocumentView }) {
   const Icon = doc.mimeType === "application/pdf" ? FileText : FileImage;
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-      <Icon className="size-4" />
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface-2/60 text-subtle">
+      <Icon className="size-3.5" />
     </span>
   );
 }
@@ -73,10 +73,10 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
   }, [settled, query, status, type, currency, sort]);
 
   return (
-    <div id="documents" className="scroll-mt-28 lg:scroll-mt-6 rounded-2xl border border-border bg-surface shadow-soft">
+    <div id="documents" className="scroll-mt-28 rounded-lg border border-border bg-surface lg:scroll-mt-6">
       {/* Filters */}
-      <div className="flex flex-col gap-3 border-b border-border p-3 sm:p-4">
-        <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5" role="tablist" aria-label="Filter by status">
+      <div className="flex flex-col gap-3 border-b border-border px-3 pt-1 pb-3 sm:px-4">
+        <div className="-mx-1 flex gap-4 overflow-x-auto border-b border-border px-1" role="tablist" aria-label="Filter by status">
           {STATUS_TABS.map((t) => (
             <button
               key={t.key}
@@ -84,21 +84,21 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
               aria-selected={status === t.key}
               onClick={() => setStatus(t.key)}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-                status === t.key ? "bg-foreground text-background" : "text-muted hover:bg-surface-2 hover:text-foreground",
+                "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors",
+                status === t.key ? "border-foreground text-foreground" : "border-transparent text-muted hover:text-foreground",
               )}
             >
               {t.label}
-              <span className={cn("rounded-md px-1.5 font-mono text-[11px]", status === t.key ? "bg-background/20" : "bg-surface-2")}>{counts[t.key]}</span>
+              <span className="num text-[11.5px] text-subtle">{counts[t.key]}</span>
             </button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <div className="relative col-span-2 sm:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search vendor, number, file…" className="pl-9" aria-label="Search documents" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search vendor, number, file" className="h-8 pl-9 text-[13px]" aria-label="Search documents" />
           </div>
-          <Select value={type} onChange={(e) => setType(e.target.value as DocType | "all")} aria-label="Document type" className="sm:w-44">
+          <Select value={type} onChange={(e) => setType(e.target.value as DocType | "all")} aria-label="Document type" className="h-8 text-[13px] sm:w-40">
             <option value="all">All types</option>
             {Object.entries(DOC_TYPE_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -106,7 +106,7 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
               </option>
             ))}
           </Select>
-          <Select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency" className="sm:w-36">
+          <Select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency" className="h-8 text-[13px] sm:w-36">
             <option value="all">All currencies</option>
             {currencies.map((c) => (
               <option key={c} value={c}>
@@ -114,7 +114,7 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
               </option>
             ))}
           </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className="col-span-2 sm:ml-auto sm:w-48">
+          <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className="col-span-2 h-8 text-[13px] sm:ml-auto sm:w-44">
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="total_desc">Largest total</option>
@@ -131,10 +131,10 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
         <>
           {/* Desktop table */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-border text-left text-[11.5px] font-medium tracking-wide text-subtle uppercase">
-                  <th className="py-2.5 pr-3 pl-5 font-medium">Vendor</th>
+                <tr className="border-b border-border bg-surface-2/50 text-left text-[11.5px] text-muted">
+                  <th className="py-2 pr-3 pl-4 font-medium">Vendor</th>
                   <th className="px-3 font-medium">Type</th>
                   <th className="px-3 font-medium">Date</th>
                   <th className="px-3 text-right font-medium">Total</th>
@@ -144,25 +144,25 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
                   <th className="w-8" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/70">
                 {rows.map((d) => (
                   <tr key={d.id} onClick={() => router.push(`/app/doc/${d.id}`)} className="group cursor-pointer transition-colors hover:bg-surface-2/60">
-                    <td className="py-2.5 pr-3 pl-5">
-                      <div className="flex items-center gap-3">
+                    <td className="py-2 pr-3 pl-4">
+                      <div className="flex items-center gap-2.5">
                         <FileIcon doc={d} />
                         <div className="min-w-0">
                           <Link href={`/app/doc/${d.id}`} className="block truncate font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
                             {d.summary.vendor ?? d.fileName}
                           </Link>
-                          <div className="max-w-[260px] truncate text-[12px] text-subtle">{d.summary.documentNumber ?? d.fileName}</div>
+                          <div className="num max-w-[260px] truncate text-[11.5px] text-subtle">{d.summary.documentNumber ?? d.fileName}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 whitespace-nowrap text-muted">{d.summary.docType ? DOC_TYPE_LABELS[d.summary.docType] : "—"}</td>
-                    <td className="px-3 whitespace-nowrap text-muted tabular">{formatDate(d.summary.issueDate)}</td>
-                    <td className="px-3 text-right font-medium whitespace-nowrap tabular">
+                    <td className="px-3 whitespace-nowrap text-muted">{d.summary.docType ? DOC_TYPE_LABELS[d.summary.docType] : "–"}</td>
+                    <td className="num px-3 text-[12.5px] whitespace-nowrap text-muted">{formatDate(d.summary.issueDate)}</td>
+                    <td className="num px-3 text-right font-medium whitespace-nowrap">
                       {formatMoney(d.summary.total, d.summary.currency)}
-                      <span className="ml-1 text-[11px] font-normal text-subtle">{d.summary.currency}</span>
+                      <span className="ml-1.5 text-[11px] font-normal text-subtle">{d.summary.currency}</span>
                     </td>
                     <td className="px-3">
                       <StatusBadge status={d.status} />
@@ -193,10 +193,10 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
                       <div className="min-w-0">
                         <div className="truncate text-[14px] font-medium">{d.summary.vendor ?? d.fileName}</div>
                         <div className="truncate text-[12px] text-subtle">
-                          {d.summary.docType ? DOC_TYPE_LABELS[d.summary.docType] : "—"} · {formatDate(d.summary.issueDate)}
+                          {d.summary.docType ? DOC_TYPE_LABELS[d.summary.docType] : "–"} · {formatDate(d.summary.issueDate)}
                         </div>
                       </div>
-                      <div className="shrink-0 text-right text-[14px] font-semibold tabular">{formatMoney(d.summary.total, d.summary.currency)}</div>
+                      <div className="num shrink-0 text-right text-[13.5px] font-medium">{formatMoney(d.summary.total, d.summary.currency)}</div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={d.status} />
@@ -210,7 +210,7 @@ export function DocumentsTable({ docs }: { docs: DocumentView[] }) {
           </ul>
         </>
       )}
-      <div className="border-t border-border px-5 py-2.5 text-[12px] text-subtle">
+      <div className="border-t border-border px-4 py-2 text-[12px] text-subtle">
         Showing {rows.length} of {settled.length} documents
       </div>
     </div>

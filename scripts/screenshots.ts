@@ -40,7 +40,7 @@ async function shot(page: Page, name: string) {
 
 async function main() {
   await mkdir(OUT, { recursive: true });
-  await api("/api/demo/reset", { method: "POST" });
+  await api("/api/workspace/reset", { method: "POST" });
 
   const browser = await chromium.launch();
   const desktop = await browser.newContext({ viewport: DESKTOP, deviceScaleFactor: 1, colorScheme: "light" });

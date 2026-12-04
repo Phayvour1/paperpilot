@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, actions, children }: { title: string; description?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="border-b border-border bg-background/60">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-6">
+    <div className="border-b border-border bg-surface">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">{title}</h1>
-          {description && <p className="mt-1 text-[14px] text-muted">{description}</p>}
+          <h1 className="text-[19px] font-semibold tracking-[-0.025em]">{title}</h1>
+          {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -43,18 +43,11 @@ export function StatusBadge({ status }: { status: DocumentStatus }) {
 }
 
 export function ConfidencePill({ value, className }: { value: number | null | undefined; className?: string }) {
-  if (value === null || value === undefined) return <span className="text-subtle">—</span>;
+  if (value === null || value === undefined) return <span className="text-subtle">–</span>;
   const low = value < LOW_CONFIDENCE_THRESHOLD;
   const mid = !low && value < 0.92;
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-1.5 py-px font-mono text-[11.5px] font-medium tabular",
-        low ? "bg-warning-soft text-warning ring-1 ring-warning-border" : mid ? "bg-primary-soft text-primary" : "bg-success-soft text-success",
-        className,
-      )}
-      title={`Model confidence ${Math.round(value * 100)}%`}
-    >
+    <span className={cn("num inline-flex items-center gap-1.5 text-[12px]", low ? "font-medium text-warning" : mid ? "text-muted" : "text-muted", className)} title={`Confidence ${Math.round(value * 100)}%`}>
       <span className={cn("size-1.5 rounded-full", low ? "bg-warning" : mid ? "bg-primary" : "bg-success")} />
       {Math.round(value * 100)}%
     </span>
@@ -79,17 +72,17 @@ export function FlagChips({ checks, compact }: { checks: DocumentChecks | null; 
   if (checks.lowConfidenceFields.length)
     chips.push(
       <Badge key="c" tone="warning">
-        <AlertTriangle /> {checks.lowConfidenceFields.length} low-conf.
+        <AlertTriangle /> {checks.lowConfidenceFields.length} to check
       </Badge>,
     );
-  if (!chips.length) return <span className="text-[12px] text-subtle">—</span>;
+  if (!chips.length) return <span className="text-[12px] text-subtle">–</span>;
   return <div className="flex flex-wrap gap-1">{chips}</div>;
 }
 
 export function EmptyState({ icon: Icon, title, children }: { icon: typeof Clock3; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-surface-2 text-muted">
+      <span className="flex size-10 items-center justify-center rounded-md border border-border bg-surface-2 text-muted">
         <Icon className="size-5" />
       </span>
       <div className="mt-3 text-[15px] font-semibold">{title}</div>

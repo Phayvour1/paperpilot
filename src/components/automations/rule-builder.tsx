@@ -54,7 +54,7 @@ export function RuleBuilder({
   const valid = rule.name.trim().length > 0 && rule.conditions.every((c) => String(c.value).trim() !== "");
 
   return (
-    <div className="rounded-2xl border-2 border-primary/30 bg-surface p-5 shadow-lift">
+    <div className="rounded-lg border-2 border-primary/30 bg-surface p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-semibold">{initial.name ? "Edit rule" : "New automation rule"}</h3>
         <button aria-label="Close" onClick={onCancel} className="rounded-md p-1 text-muted hover:bg-surface-2">
@@ -76,7 +76,7 @@ export function RuleBuilder({
         </div>
       </div>
 
-      <div className="mt-4 rounded-xl border border-border bg-background p-3">
+      <div className="mt-4 rounded-md border border-border bg-background p-3">
         <div className="mb-2 flex items-center gap-2 text-[13px]">
           <span className="font-mono font-semibold text-primary">WHEN</span>
           <Select value={rule.match} onChange={(e) => setRule({ ...rule, match: e.target.value as "all" | "any" })} className="h-7 w-auto text-[12.5px]" aria-label="Match mode">
@@ -156,7 +156,7 @@ export function RuleBuilder({
         )}
       </div>
 
-      <div className="mt-3 grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[auto_1fr_1fr] sm:items-center">
+      <div className="mt-3 grid gap-3 rounded-md border border-border bg-background p-3 sm:grid-cols-[auto_1fr_1fr] sm:items-center">
         <span className="font-mono text-[13px] font-semibold text-success">THEN</span>
         <Select value={rule.action.type} onChange={(e) => setRule({ ...rule, action: { type: e.target.value as RuleActionType, target: rule.action.target } })} aria-label="Action">
           {Object.entries(ACTION_LABELS).map(([k, v]) => (
@@ -180,7 +180,7 @@ export function RuleBuilder({
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12.5px] text-muted">
           Preview: matches <b className="text-foreground">{matches.length}</b> of {extracted.length} existing documents
-          {matches.length > 0 && <span className="text-subtle"> — e.g. {matches.slice(0, 2).map((d) => d.summary.vendor).join(", ")}</span>}
+          {matches.length > 0 && <span className="text-subtle">, e.g. {matches.slice(0, 2).map((d) => d.summary.vendor).join(", ")}</span>}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={onCancel}>

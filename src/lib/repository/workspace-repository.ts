@@ -1,62 +1,57 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { nanoid } from "nanoid";
-import { buildSeed, DB_VERSION } from "../samples/seed";
+import { DB_VERSION } from "../samples/seed";
 import type { ActivityEntry, AutomationRule, DocumentRecord, IntegrationSettings } from "../types";
+import type { WorkspaceStore } from "./stores";
 import type { DatabaseShape, Repository } from "./types";
 
+const MAX_ATTEMPTS = 5;
+
 /**
- * A small JSON-file store with an in-process write queue.
- *
- * Good for a single-instance demo (and for Vercel previews, where it lives in /tmp).
- * Every mutation goes through `mutate`, which serialises writes and replaces the file
- * atomically (write temp file → rename), so a crash never leaves half-written JSON.
+ * One workspace = one JSON document. Reads always go to the store (no instance cache,
+ * so every serverless instance sees the same data); writes are serialised in-process
+ * and retried on a revision conflict.
  */
-export class JsonFileRepository implements Repository {
-  private cache: DatabaseShape | null = null;
+export class WorkspaceRepository implements Repository {
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly filePath: string) {}
+  constructor(
+    private readonly workspace: string,
+    private readonly store: WorkspaceStore,
+    private readonly seed: () => DatabaseShape,
+  ) {}
 
-  private async load(): Promise<DatabaseShape> {
-    if (this.cache) return this.cache;
-    try {
-      const raw = await fs.readFile(this.filePath, "utf8");
-      const parsed = JSON.parse(raw) as DatabaseShape;
-      if (parsed.version !== DB_VERSION) throw new Error("schema version changed");
-      this.cache = parsed;
-    } catch {
-      this.cache = buildSeed();
-      await this.persist(this.cache);
+  private async load(): Promise<{ db: DatabaseShape; rev: number | null }> {
+    const found = await this.store.read(this.workspace);
+    if (found && found.db.version === DB_VERSION) return found;
+    const db = this.seed();
+    const rev = await this.store.write(this.workspace, db, found ? found.rev : null);
+    if (rev === null) {
+      const again = await this.store.read(this.workspace);
+      if (again) return again;
     }
-    return this.cache;
-  }
-
-  private async persist(db: DatabaseShape) {
-    await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-    const tmp = `${this.filePath}.${process.pid}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
-    await fs.rename(tmp, this.filePath);
+    return { db, rev };
   }
 
   private mutate<T>(fn: (db: DatabaseShape) => T): Promise<T> {
     const run = this.queue.then(async () => {
-      const db = await this.load();
-      const result = fn(db);
-      await this.persist(db);
-      return result;
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const { db, rev } = await this.load();
+        const result = fn(db);
+        if ((await this.store.write(this.workspace, db, rev)) !== null) return result;
+      }
+      throw new Error("The workspace is busy. Try again.");
     });
     this.queue = run.catch(() => undefined);
     return run;
   }
 
   async listDocuments() {
-    const db = await this.load();
+    const { db } = await this.load();
     return [...db.documents].sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
   }
 
   async getDocument(id: string) {
-    const db = await this.load();
+    const { db } = await this.load();
     return db.documents.find((d) => d.id === id) ?? null;
   }
 
@@ -85,7 +80,7 @@ export class JsonFileRepository implements Repository {
   }
 
   async listRules() {
-    return (await this.load()).rules;
+    return (await this.load()).db.rules;
   }
 
   saveRule(rule: AutomationRule) {
@@ -106,7 +101,7 @@ export class JsonFileRepository implements Repository {
   }
 
   async getIntegrations() {
-    return (await this.load()).integrations;
+    return (await this.load()).db.integrations;
   }
 
   saveIntegrations(settings: IntegrationSettings) {
@@ -117,7 +112,7 @@ export class JsonFileRepository implements Repository {
   }
 
   async listActivity(limit = 50) {
-    const db = await this.load();
+    const { db } = await this.load();
     return [...db.activity].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
   }
 
@@ -132,7 +127,7 @@ export class JsonFileRepository implements Repository {
 
   reset() {
     return this.mutate((db) => {
-      Object.assign(db, buildSeed());
+      Object.assign(db, this.seed());
     });
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Download, Loader2, ScanLine } from "lucide-react";
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { useJson } from "@/lib/client/use-json";
@@ -18,16 +18,38 @@ interface DocumentsResponse {
 
 const inFlight = (d: DocumentView) => d.status === "queued" || d.status === "processing";
 
-function Kpi({ label, value, icon: Icon, tone }: { label: string; value: number | string; icon: typeof ScanLine; tone: string }) {
+function Stat({ label, value, dot }: { label: string; value: number | string; dot: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 shadow-soft">
-      <span className={cn("flex size-9 items-center justify-center rounded-xl", tone)}>
-        <Icon className="size-4" />
-      </span>
-      <div>
-        <div className="text-[22px] leading-none font-semibold tracking-tight tabular">{value}</div>
-        <div className="mt-1 text-[12.5px] text-muted">{label}</div>
+    <div className="bg-surface px-4 py-3">
+      <div className="flex items-center gap-1.5 text-[12.5px] text-muted">
+        <span className={cn("size-1.5 rounded-full", dot)} />
+        {label}
       </div>
+      <div className="num mt-1 text-[22px] leading-none font-medium tracking-[-0.03em]">{value}</div>
+    </div>
+  );
+}
+
+function FirstRun() {
+  const steps = [
+    ["Upload last month's paperwork", "Invoices, receipts, statements or POs. PDFs and phone photos both work."],
+    ["Review what needs a look", "Anything with a maths error, a duplicate or a doubtful field waits for you."],
+    ["Approve and export", "Download CSV or Excel, or switch on rules to send approved rows to Slack or a webhook."],
+  ];
+  return (
+    <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+      <p className="text-[17px] font-semibold tracking-[-0.02em]">Your workspace is ready</p>
+      <p className="mt-1 text-[13.5px] text-muted">Nothing has been uploaded yet. Here&apos;s how a month usually goes.</p>
+      <ol className="mt-6 grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-3">
+        {steps.map(([title, body], index) => (
+          <li key={title} className="bg-surface p-4">
+            <span className="num text-[12px] text-subtle">0{index + 1}</span>
+            <p className="mt-2 text-[14px] font-medium">{title}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{body}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-[12.5px] text-muted">No files to hand? Use “Add 8 sample documents” above to see the checks in action.</p>
     </div>
   );
 }
@@ -54,39 +76,38 @@ export function DocumentsWorkspace() {
     <>
       <PageHeader
         title="Documents"
-        description="Upload, extract and review business documents."
         actions={
           <>
-            <a href="/api/export?format=csv&scope=approved" download className={buttonVariants({ variant: "outline", size: "md" })}>
+            <a href="/api/export?format=csv&scope=approved" download className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download /> CSV
             </a>
-            <a href="/api/export?format=xlsx&scope=approved" download className={buttonVariants({ variant: "ink", size: "md" })}>
-              <Download /> Export approved (.xlsx)
+            <a href="/api/export?format=xlsx&scope=approved" download className={buttonVariants({ variant: "ink", size: "sm" })}>
+              <Download /> Export approved
             </a>
           </>
         }
       />
-      <div className="mx-auto max-w-[1400px] space-y-5 px-4 py-5 sm:px-8 sm:py-7">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi label="Processing" value={data ? kpis.inFlight : "–"} icon={kpis.inFlight ? Loader2 : ScanLine} tone="bg-primary-soft text-primary" />
-          <Kpi label="Needs review" value={data ? kpis.review : "–"} icon={AlertTriangle} tone="bg-warning-soft text-warning" />
-          <Kpi label="Ready to approve" value={data ? kpis.ready : "–"} icon={CheckCircle2} tone="bg-surface-2 text-foreground" />
-          <Kpi label="Approved" value={data ? kpis.approved : "–"} icon={CheckCircle2} tone="bg-success-soft text-success" />
+      <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5 sm:px-8 sm:py-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
+          <Stat label="Being read" value={data ? kpis.inFlight : "–"} dot="bg-primary" />
+          <Stat label="Needs review" value={data ? kpis.review : "–"} dot="bg-warning" />
+          <Stat label="Ready to approve" value={data ? kpis.ready : "–"} dot="bg-foreground" />
+          <Stat label="Approved" value={data ? kpis.approved : "–"} dot="bg-success" />
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
-          <UploadPanel status={data?.status} onCreated={(ids) => setSessionIds((prev) => [...ids, ...prev])} />
-          <ProcessingQueue docs={queue} />
-        </div>
+        <UploadPanel status={data?.status} onCreated={(ids) => setSessionIds((prev) => [...ids, ...prev])} />
+        {queue.length > 0 && <ProcessingQueue docs={queue} />}
 
-        {data ? (
-          <DocumentsTable docs={docs} />
-        ) : (
-          <div className="space-y-2 rounded-2xl border border-border bg-surface p-5">
+        {!data ? (
+          <div className="space-y-2 rounded-lg border border-border bg-surface p-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="skeleton h-10 rounded-lg" />
+              <div key={i} className="skeleton h-9 rounded-md" />
             ))}
           </div>
+        ) : docs.length === 0 ? (
+          <FirstRun />
+        ) : (
+          <DocumentsTable docs={docs} />
         )}
       </div>
     </>

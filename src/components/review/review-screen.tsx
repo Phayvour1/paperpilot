@@ -7,7 +7,7 @@ import {
   Check,
   CheckCircle2,
   CopyX,
-  Cpu,
+  Clock3,
   FileWarning,
   Loader2,
   Plus,
@@ -18,10 +18,11 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfidencePill, StatusBadge } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
-import { Badge, Input, Select } from "@/components/ui/primitives";
+import { Badge, Input, Kbd, Select } from "@/components/ui/primitives";
 import { checkTotals } from "@/lib/checks";
 import { broadcastRefresh, requestJson, useJson } from "@/lib/client/use-json";
 import { SPEND_CATEGORIES } from "@/lib/extraction/schemas";
@@ -73,7 +74,7 @@ export function ReviewScreen({ id }: { id: string }) {
 export function ReviewSkeleton() {
   return (
     <div className="grid h-[calc(100vh-0px)] gap-0 lg:grid-cols-2">
-      <div className="skeleton m-6 rounded-xl" />
+      <div className="skeleton m-6 rounded-md" />
       <div className="space-y-3 p-6">
         {Array.from({ length: 10 }).map((_, i) => (
           <div key={i} className="skeleton h-10 rounded-lg" />
@@ -92,7 +93,7 @@ function FieldInput({ field, onChange, onFocus }: { field: ExtractedField; onCha
     <div
       onMouseEnter={onFocus}
       className={cn(
-        "group rounded-xl border p-3 transition-colors",
+        "group rounded-md border p-3 transition-colors",
         low ? "border-warning-border bg-warning-soft/70" : "border-border bg-surface hover:border-border-strong",
       )}
       data-low-confidence={low || undefined}
@@ -129,7 +130,7 @@ function FieldInput({ field, onChange, onFocus }: { field: ExtractedField; onCha
       />
       {low && (
         <p className="mt-1.5 text-[11.5px] leading-snug text-warning">
-          Verify — {field.source ? <>read from “{field.source}”</> : "no clear source on the page"}
+          Check this one. {field.source ? <>Read from “{field.source}”.</> : "No clear source on the page."}
         </p>
       )}
     </div>
@@ -143,7 +144,16 @@ interface EditorProps {
   setToast: (t: string | null) => void;
 }
 
+const OPEN_STATUSES = new Set(["needs_review", "ready"]);
+
+/** The documents still waiting on someone, newest first, as the Documents table shows them. */
+async function openQueue() {
+  const res = await requestJson<{ documents: DocumentView[] }>("/api/documents");
+  return res.documents.filter((d) => OPEN_STATUSES.has(d.status)).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
+}
+
 function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
+  const router = useRouter();
   const extraction = doc.extraction!;
   const isStatement = extraction.docType === "bank_statement";
   const [fields, setFields] = useState<ExtractedField[]>(extraction.fields);
@@ -192,14 +202,46 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
         note: action === "reject" ? note || undefined : undefined,
       };
       const res = await requestJson<{ document: DocumentView }>(`/api/documents/${doc.id}`, { method: "PATCH", body: JSON.stringify(body) });
-      setToast(action === "approve" ? "Approved — automations are running" : action === "reject" ? "Document rejected" : action === "reopen" ? "Reopened for review" : "Changes saved");
+      setToast(action === "approve" ? "Approved. Rules are running." : action === "reject" ? "Document rejected" : action === "reopen" ? "Reopened for review" : "Changes saved");
       broadcastRefresh();
       onSaved(res.document);
+      if (action === "approve" || action === "reject") {
+        const next = (await openQueue()).find((d) => d.id !== doc.id);
+        if (next) router.push(`/app/doc/${next.id}`);
+      }
     } catch (e) {
       setToast(e instanceof Error ? e.message : "Something went wrong");
       setBusy(null);
     }
   }
+
+  // J / K move through the review queue; A approves.
+  const step = useCallback(
+    async (direction: 1 | -1) => {
+      const queue = await openQueue();
+      const index = queue.findIndex((d) => d.id === doc.id);
+      const target = index === -1 ? queue[0] : queue[index + direction];
+      if (target && target.id !== doc.id) router.push(`/app/doc/${target.id}`);
+    },
+    [doc.id, router],
+  );
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      const key = event.key.toLowerCase();
+      if (key === "j") void step(1);
+      else if (key === "k") void step(-1);
+      else if (key === "a" && !locked && busy === null) {
+        event.preventDefault();
+        void submit("approve");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const lineSum = round2(items.reduce((a, li) => a + (Number.isFinite(li.amount) ? li.amount : 0), 0));
 
@@ -208,7 +250,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
       {/* Top bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/80 px-4 py-3 backdrop-blur sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/app" aria-label="Back to documents" className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted hover:bg-surface-2 hover:text-foreground">
+          <Link href="/app" aria-label="Back to documents" className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border text-muted hover:bg-surface-2 hover:text-foreground">
             <ArrowLeft className="size-4" />
           </Link>
           <div className="min-w-0">
@@ -224,8 +266,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
               </span>
               <span>·</span>
               <span className="inline-flex items-center gap-1">
-                <Cpu className="size-3" /> {extraction.model} · {(extraction.durationMs / 1000).toFixed(1)}s
-                {extraction.attempts > 1 ? ` · ${extraction.attempts} attempts` : ""}
+                <Clock3 className="size-3" /> Read in {(extraction.durationMs / 1000).toFixed(1)}s
               </span>
             </div>
           </div>
@@ -242,6 +283,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
               </Button>
               <Button variant="success" onClick={() => void submit("approve")} disabled={busy !== null} data-testid="approve">
                 {busy === "approve" ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Approve
+                <Kbd className="hidden border-white/30 bg-white/15 text-white sm:inline dark:text-background">A</Kbd>
               </Button>
             </>
           )}
@@ -302,7 +344,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
             {(totals.status === "mismatch" || duplicate?.status === "possible_duplicate" || extraction.modelNotes.length > 0) && (
               <div className="space-y-2">
                 {totals.status === "mismatch" && (
-                  <div className="flex gap-3 rounded-xl border border-warning-border bg-warning-soft p-3.5 text-[13px] text-warning">
+                  <div className="flex gap-3 rounded-md border border-warning-border bg-warning-soft p-3.5 text-[13px] text-warning">
                     <Sigma className="mt-0.5 size-4 shrink-0" />
                     <div>
                       <div className="font-semibold">Totals don&apos;t add up</div>
@@ -311,13 +353,13 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
                   </div>
                 )}
                 {duplicate?.status === "possible_duplicate" && (
-                  <div className="flex gap-3 rounded-xl border border-danger/25 bg-danger-soft p-3.5 text-[13px] text-danger">
+                  <div className="flex gap-3 rounded-md border border-danger/25 bg-danger-soft p-3.5 text-[13px] text-danger">
                     <CopyX className="mt-0.5 size-4 shrink-0" />
                     <div>
                       <div className="font-semibold">Possible duplicate</div>
                       {duplicate.matches.map((m) => (
                         <div key={m.id} className="mt-0.5 opacity-90">
-                          {m.reason} —{" "}
+                          {m.reason}:{" "}
                           <Link href={`/app/doc/${m.id}`} className="font-medium underline">
                             {m.fileName}
                           </Link>
@@ -327,8 +369,8 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
                   </div>
                 )}
                 {extraction.modelNotes.length > 0 && (
-                  <div className="rounded-xl border border-border bg-surface-2/60 p-3.5 text-[12.5px] text-muted">
-                    <div className="mb-1 font-semibold text-foreground">Model notes</div>
+                  <div className="rounded-md border border-border bg-surface-2/60 p-3.5 text-[12.5px] text-muted">
+                    <div className="mb-1 font-semibold text-foreground">Notes from reading</div>
                     <ul className="list-disc space-y-0.5 pl-4">
                       {extraction.modelNotes.map((n) => (
                         <li key={n}>{n}</li>
@@ -349,7 +391,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
                 {fields.map((f) => (
                   <FieldInput key={f.key} field={f} onChange={(v) => updateField(f.key, v)} onFocus={() => setHighlight(f.source ?? (f.value !== null ? String(f.value) : null))} />
                 ))}
-                <div className="rounded-xl border border-border bg-surface p-3">
+                <div className="rounded-md border border-border bg-surface p-3">
                   <label htmlFor="f-category" className="mb-1.5 block text-[12px] font-medium text-muted">
                     Spend category
                   </label>
@@ -376,10 +418,10 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
                   <Plus /> Add {isStatement ? "transaction" : "line"}
                 </Button>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+              <div className="overflow-x-auto rounded-md border border-border bg-surface">
                 <table className="w-full min-w-[520px] text-[13px]">
                   <thead>
-                    <tr className="border-b border-border text-left text-[11px] tracking-wide text-subtle uppercase">
+                    <tr className="border-b border-border text-left text-[11.5px] text-muted">
                       {isStatement && <th className="py-2 pl-3 font-medium">Date</th>}
                       <th className={cn("py-2 font-medium", !isStatement && "pl-3")}>Description</th>
                       {!isStatement && <th className="w-16 px-2 text-right font-medium">Qty</th>}
@@ -425,7 +467,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
             </section>
 
             {/* Reconciliation */}
-            <section className={cn("rounded-xl border p-4", totals.status === "mismatch" ? "border-warning-border bg-warning-soft/50" : "border-border bg-surface")}>
+            <section className={cn("rounded-md border p-4", totals.status === "mismatch" ? "border-warning-border bg-warning-soft/50" : "border-border bg-surface")}>
               <h2 className="mb-3 flex items-center gap-2 text-[14px] font-semibold">
                 <Sigma className="size-4" /> Totals check
               </h2>
@@ -459,7 +501,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
           <AnimatePresence>
             {(dirty || toast) && (
               <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="sticky bottom-4 z-10 mx-4 sm:mx-6">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-foreground px-4 py-2.5 text-background shadow-lift">
+                <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-foreground px-4 py-2.5 text-background">
                   <span className="text-[13px]">{dirty ? "You have unsaved changes" : toast}</span>
                   {dirty ? (
                     <div className="flex gap-2">
@@ -475,7 +517,7 @@ function ReviewEditor({ doc, onSaved, toast, setToast }: EditorProps) {
                       >
                         Discard
                       </Button>
-                      <Button size="sm" variant="accent" onClick={() => void submit()} disabled={busy !== null}>
+                      <Button size="sm" variant="primary" onClick={() => void submit()} disabled={busy !== null}>
                         {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save
                       </Button>
                     </div>

@@ -50,7 +50,7 @@ function ExportsCard({ docs }: { docs: DocumentView[] }) {
       <CardHeader>
         <div>
           <CardTitle>Export</CardTitle>
-          <CardDescription>Real files — documents plus a line-items sheet.</CardDescription>
+          <CardDescription>Documents and a line-items sheet, ready for your accounting tool.</CardDescription>
         </div>
         <FileSpreadsheet className="size-5 text-muted" />
       </CardHeader>
@@ -89,7 +89,7 @@ function Section({ icon: Icon, title, description, enabled, onToggle, children }
     <div className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-2">
             <Icon className="size-4" />
           </span>
           <div>
@@ -186,7 +186,7 @@ function DestinationsCard({ initial }: { initial: IntegrationSettings }) {
               <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={cn("rounded-lg border p-3 text-[12.5px]", test.result.ok ? "border-success/25 bg-success-soft" : "border-danger/25 bg-danger-soft")} data-testid="webhook-result">
                 <div className={cn("flex items-center gap-1.5 font-semibold", test.result.ok ? "text-success" : "text-danger")}>
                   {test.result.ok ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
-                  {test.result.ok ? `Delivered — HTTP ${test.result.status} in ${test.result.durationMs} ms` : `Failed — ${test.result.error ?? `HTTP ${test.result.status}`}`}
+                  {test.result.ok ? `Delivered: HTTP ${test.result.status} in ${test.result.durationMs} ms` : `Failed: ${test.result.error ?? `HTTP ${test.result.status}`}`}
                 </div>
                 {test.payload !== null && (
                   <details className="mt-2">
@@ -229,7 +229,7 @@ function DestinationsCard({ initial }: { initial: IntegrationSettings }) {
               Preview sync
             </Button>
             <Badge tone="warning">
-              <FlaskConical /> Documented stub
+              <FlaskConical /> Preview
             </Badge>
             {sheetPreview && (
               <span className="text-[12.5px] text-muted">
@@ -249,7 +249,7 @@ function RuleRow({ rule, onToggle, onEdit, onDelete }: { rule: AutomationRule; o
   const Icon = ACTION_ICON[rule.action.type];
   return (
     <div className={cn("flex gap-4 px-5 py-4", !rule.enabled && "opacity-60")}>
-      <span className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl", rule.enabled ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted")}>
+      <span className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md", rule.enabled ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted")}>
         <Icon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
@@ -264,7 +264,7 @@ function RuleRow({ rule, onToggle, onEdit, onDelete }: { rule: AutomationRule; o
           ) : (
             rule.conditions.map((c, i) => (
               <span key={i} className="flex items-center gap-1.5">
-                {i > 0 && <span className="font-mono text-[11px] text-subtle uppercase">{rule.match === "all" ? "and" : "or"}</span>}
+                {i > 0 && <span className="font-mono text-[11px] text-subtle">{rule.match === "all" ? "and" : "or"}</span>}
                 <span className="rounded-md border border-border bg-background px-1.5 py-0.5">{describeCondition(c)}</span>
               </span>
             ))
@@ -367,8 +367,8 @@ export function AutomationsWorkspace() {
   return (
     <>
       <PageHeader
-        title="Exports & automations"
-        description="Route approved data to spreadsheets, chat and workflow tools — automatically."
+        title="Automations"
+        description="Rules that run on every document, and where approved data goes."
         actions={
           <Button onClick={() => setEditing({ id: null, rule: EMPTY_RULE })}>
             <Plus /> New rule
@@ -410,7 +410,7 @@ export function AutomationsWorkspace() {
         </div>
         <div className="min-w-0 space-y-5">
           <ExportsCard docs={docs} />
-          {integrations.data ? <DestinationsCard initial={integrations.data.integrations} key={JSON.stringify(integrations.data.integrations)} /> : <div className="skeleton h-96 rounded-2xl" />}
+          {integrations.data ? <DestinationsCard initial={integrations.data.integrations} key={JSON.stringify(integrations.data.integrations)} /> : <div className="skeleton h-96 rounded-lg" />}
         </div>
       </div>
     </>

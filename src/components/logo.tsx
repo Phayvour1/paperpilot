@@ -1,22 +1,22 @@
 import { cn } from "@/lib/utils";
 
-/** Folded-paper mark with a flight path — the PaperPilot logo. */
+/** A ledger sheet with its corner folded and a tick through the total line. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-7", className)} aria-hidden="true">
-      <rect width="32" height="32" rx="9" className="fill-foreground" />
-      <path d="M8.5 16.2 23.5 9l-4.6 14.6-4.1-5.2-6.3-2.2Z" className="fill-accent" />
-      <path d="m14.8 18.4 8.7-9.4" stroke="currentColor" strokeWidth="1.4" className="text-foreground" />
-      <path d="M14.8 18.4v4.4l2.3-2.6" className="fill-accent/70" />
+    <svg viewBox="0 0 28 28" className={cn("size-6", className)} aria-hidden="true">
+      <path d="M5 3.5h12.5L23 9v15.5H5z" className="fill-foreground" />
+      <path d="M17.5 3.5V9H23" className="fill-primary" />
+      <path d="M9 12.5h6M9 16h10" className="stroke-background" strokeWidth="1.6" strokeLinecap="square" />
+      <path d="m9.2 20.2 2 1.9 3.9-4" className="stroke-primary" strokeWidth="1.9" fill="none" strokeLinecap="square" />
     </svg>
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, wordmarkClassName }: { className?: string; wordmarkClassName?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark />
-      <span className="text-[17px]">PaperPilot</span>
+      <span className={cn("text-[16.5px] font-semibold tracking-[-0.03em]", wordmarkClassName)}>paperpilot</span>
     </span>
   );
 }

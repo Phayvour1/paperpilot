@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AutomationsWorkspace } from "@/components/automations/automations-workspace";
 
-export const metadata: Metadata = { title: "Exports & automations" };
+export const metadata: Metadata = { title: "Automations" };
 
 export default function AutomationsPage() {
   return <AutomationsWorkspace />;

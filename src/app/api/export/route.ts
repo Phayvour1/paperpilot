@@ -1,4 +1,5 @@
-import { listViews, jsonError } from "@/lib/api";
+import { jsonError, listViews, workspaceOf } from "@/lib/api";
+import { unauthorized } from "@/lib/auth/session";
 import { toCsv, toXlsx } from "@/lib/export";
 import { getRepository } from "@/lib/repository";
 
@@ -7,16 +8,18 @@ import { getRepository } from "@/lib/repository";
  * Streams a real CSV or Excel workbook (Documents + Line items sheets).
  */
 export async function GET(request: Request) {
+  const ws = workspaceOf(request);
+  if (!ws) return unauthorized();
   const url = new URL(request.url);
   const format = url.searchParams.get("format") ?? "csv";
   const scope = url.searchParams.get("scope") ?? "approved";
   if (format !== "csv" && format !== "xlsx") return jsonError("format must be csv or xlsx", 400);
 
-  const docs = (await listViews()).filter((d) => d.extraction && (scope === "all" ? d.status !== "failed" : d.status === "approved"));
+  const docs = (await listViews(ws)).filter((d) => d.extraction && (scope === "all" ? d.status !== "failed" : d.status === "approved"));
   const stamp = new Date().toISOString().slice(0, 10);
   const fileName = `paperpilot-${scope}-${stamp}.${format}`;
 
-  await getRepository().addActivity({
+  await getRepository(ws).addActivity({
     documentId: null,
     kind: "export",
     status: "success",

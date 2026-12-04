@@ -9,7 +9,7 @@ export function currencySymbol(currency: Currency | null | undefined): string {
 
 /** "₦1,795,250.00" — the exact format the sample documents are printed in. */
 export function formatMoney(amount: number | null | undefined, currency: Currency | null | undefined, opts?: { compact?: boolean }) {
-  if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return "–";
   const sign = amount < 0 ? "-" : "";
   const abs = Math.abs(amount);
   if (opts?.compact) {
@@ -21,7 +21,7 @@ export function formatMoney(amount: number | null | undefined, currency: Currenc
 }
 
 export function formatNumber(n: number | null | undefined, digits = 2) {
-  if (n === null || n === undefined || Number.isNaN(n)) return "—";
+  if (n === null || n === undefined || Number.isNaN(n)) return "–";
   return n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits });
 }
 
@@ -29,7 +29,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 /** ISO "2026-11-12" → "12 Nov 2026" (timezone-safe: never goes through Date parsing). */
 export function formatDate(iso: string | null | undefined) {
-  if (!iso) return "—";
+  if (!iso) return "–";
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!m) return iso;
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
@@ -61,6 +61,6 @@ export function formatBytes(bytes: number) {
 }
 
 export function formatPercent(value: number | null | undefined) {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "–";
   return `${Math.round(value * 100)}%`;
 }

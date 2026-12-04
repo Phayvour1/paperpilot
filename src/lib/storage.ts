@@ -2,6 +2,7 @@ import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { config } from "./config";
+import { database, ensureSchema } from "./db";
 import type { DocumentRecord } from "./types";
 
 const EXTENSIONS: Record<string, string> = {
@@ -11,23 +12,44 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": ".webp",
 };
 
-const uploadsDir = () => path.join(config.dataDir, "uploads");
+const uploadsDir = (workspace: string) => path.join(config.dataDir, "uploads", workspace);
+const uploadPath = (workspace: string, id: string, mimeType: string) => path.join(uploadsDir(workspace), `${id}${EXTENSIONS[mimeType] ?? ""}`);
 
-export function uploadPath(id: string, mimeType: string) {
-  return path.join(uploadsDir(), `${id}${EXTENSIONS[mimeType] ?? ""}`);
+/** Originals go to Postgres when hosted (every instance can read them) and to disk locally. */
+export async function saveUpload(workspace: string, id: string, mimeType: string, data: Buffer) {
+  const sql = database();
+  if (sql) {
+    await ensureSchema(sql);
+    await sql`insert into paperpilot_files (id, workspace, mime_type, data) values (${id}, ${workspace}, ${mimeType}, ${data.toString("base64")})`;
+    return;
+  }
+  await fs.mkdir(uploadsDir(workspace), { recursive: true });
+  await fs.writeFile(uploadPath(workspace, id, mimeType), data);
 }
 
-export async function saveUpload(id: string, mimeType: string, data: Buffer) {
-  await fs.mkdir(uploadsDir(), { recursive: true });
-  await fs.writeFile(uploadPath(id, mimeType), data);
-}
-
-/** Read the original bytes for a document — uploads live in the data dir, samples in /public. */
-export async function readDocumentFile(doc: DocumentRecord): Promise<Buffer> {
+/** Read the original bytes for a document. Bundled samples live in /public. */
+export async function readDocumentFile(workspace: string, doc: DocumentRecord): Promise<Buffer> {
   if (doc.fileUrl.startsWith("/samples/")) {
     return fs.readFile(path.join(process.cwd(), "public", decodeURIComponent(doc.fileUrl)));
   }
-  return fs.readFile(uploadPath(doc.id, doc.mimeType));
+  const sql = database();
+  if (sql) {
+    await ensureSchema(sql);
+    const rows = (await sql`select data from paperpilot_files where id = ${doc.id} and workspace = ${workspace}`) as { data: string }[];
+    if (!rows[0]) throw new Error("File not found");
+    return Buffer.from(rows[0].data, "base64");
+  }
+  return fs.readFile(uploadPath(workspace, doc.id, doc.mimeType));
+}
+
+export async function deleteUpload(workspace: string, doc: DocumentRecord) {
+  if (doc.fileUrl.startsWith("/samples/")) return;
+  const sql = database();
+  if (sql) {
+    await sql`delete from paperpilot_files where id = ${doc.id} and workspace = ${workspace}`;
+    return;
+  }
+  await fs.rm(uploadPath(workspace, doc.id, doc.mimeType), { force: true });
 }
 
 /** Cheap magic-byte sniffing so a renamed .exe can't masquerade as a PDF. */

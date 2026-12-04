@@ -1,8 +1,8 @@
 import type { ActivityEntry, AutomationRule, DocumentRecord, IntegrationSettings } from "../types";
 
 /**
- * Persistence boundary. The app only talks to this interface, so swapping the bundled
- * JSON-file store for Postgres / Turso / DynamoDB is a single new class.
+ * Persistence boundary for one workspace. Routes get an instance from
+ * getRepository(workspaceId); nothing can read across workspaces.
  */
 export interface Repository {
   listDocuments(): Promise<DocumentRecord[]>;
@@ -21,7 +21,7 @@ export interface Repository {
   listActivity(limit?: number): Promise<ActivityEntry[]>;
   addActivity(entry: Omit<ActivityEntry, "id" | "at">): Promise<ActivityEntry>;
 
-  /** Restore the seeded demo state. */
+  /** Restore the workspace to its starting state. */
   reset(): Promise<void>;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CloudUpload, FileImage, FileText, Loader2, Sparkles, X } from "lucide-react";
+import { CloudUpload, FileStack, Loader2, X } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { broadcastRefresh, requestJson } from "@/lib/client/use-json";
@@ -37,7 +37,7 @@ export function UploadPanel({ status, onCreated }: Props) {
       setMessages(notes);
       broadcastRefresh();
     } catch {
-      setMessages([{ tone: "error", text: "Upload failed — check your connection and try again." }]);
+      setMessages([{ tone: "error", text: "Upload failed. Check your connection and try again." }]);
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";
@@ -52,7 +52,7 @@ export function UploadPanel({ status, onCreated }: Props) {
       onCreated(body.created);
       broadcastRefresh();
     } catch (e) {
-      setMessages([{ tone: "error", text: e instanceof Error ? e.message : "Could not queue samples." }]);
+      setMessages([{ tone: "error", text: e instanceof Error ? e.message : "Could not add the sample documents." }]);
     } finally {
       setBusy(null);
     }
@@ -67,7 +67,7 @@ export function UploadPanel({ status, onCreated }: Props) {
   const limits = status?.limits;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-border bg-surface shadow-soft">
+    <div className="rounded-lg border border-border bg-surface">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -76,33 +76,26 @@ export function UploadPanel({ status, onCreated }: Props) {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "relative m-2 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
-          dragging ? "border-primary bg-primary-soft" : "border-border-strong bg-background/60",
+          "m-1.5 flex flex-col gap-4 rounded-md border border-dashed px-4 py-4 transition-colors sm:flex-row sm:items-center",
+          dragging ? "border-primary bg-primary-soft" : "border-border-strong",
         )}
       >
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
-        <motion.div animate={dragging ? { scale: 1.08, y: -4 } : { scale: 1, y: 0 }} className="relative flex items-center gap-2">
-          <span className="flex size-10 -rotate-6 items-center justify-center rounded-xl border border-border bg-surface text-muted shadow-soft">
-            <FileImage className="size-5" />
-          </span>
-          <span className="flex size-12 items-center justify-center rounded-xl bg-foreground text-background shadow-lift">
-            {busy === "upload" ? <Loader2 className="size-5 animate-spin" /> : <CloudUpload className="size-5" />}
-          </span>
-          <span className="flex size-10 rotate-6 items-center justify-center rounded-xl border border-border bg-surface text-muted shadow-soft">
-            <FileText className="size-5" />
-          </span>
-        </motion.div>
-        <div className="relative mt-4 text-[15px] font-semibold">Drop invoices, receipts, statements or POs</div>
-        <p className="relative mt-1 text-[13px] text-muted">
-          PDF, PNG, JPG or WebP{limits ? ` · up to ${limits.maxFileMb} MB and ${limits.maxPdfPages} pages · ${limits.maxFilesPerUpload} files at once` : ""}
-        </p>
-        <div className="relative mt-5 flex flex-wrap justify-center gap-2">
-          <Button variant="outline" onClick={() => input.current?.click()} disabled={busy !== null}>
-            Browse files
+        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-md", dragging ? "bg-primary text-primary-foreground" : "bg-surface-2 text-muted")}>
+          {busy === "upload" ? <Loader2 className="size-5 animate-spin" /> : <CloudUpload className="size-5" />}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-medium">{dragging ? "Drop to upload" : "Drop invoices, receipts, statements or purchase orders"}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted">
+            PDF, PNG, JPG or WebP{limits ? `, up to ${limits.maxFileMb} MB and ${limits.maxPdfPages} pages each, ${limits.maxFilesPerUpload} at a time` : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" size="sm" onClick={trySamples} disabled={busy !== null} data-testid="try-samples">
+            {busy === "samples" ? <Loader2 className="animate-spin" /> : <FileStack />}
+            Add {SAMPLE_COUNT} sample documents
           </Button>
-          <Button onClick={trySamples} disabled={busy !== null} data-testid="try-samples">
-            {busy === "samples" ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            Process {SAMPLE_COUNT} sample documents
+          <Button variant="ink" size="sm" onClick={() => input.current?.click()} disabled={busy !== null}>
+            Upload files
           </Button>
         </div>
         <input
@@ -113,16 +106,11 @@ export function UploadPanel({ status, onCreated }: Props) {
           className="hidden"
           onChange={(e) => void upload(Array.from(e.target.files ?? []))}
         />
-        {status?.mode === "demo" && (
-          <p className="relative mt-4 max-w-sm text-[12px] text-subtle">
-            Demo mode recognises the bundled samples (including re-uploads of them). Your own files need an API key.
-          </p>
-        )}
       </div>
       <AnimatePresence>
         {messages.length > 0 && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="px-3 pb-3">
-            <div className="space-y-1 rounded-lg border border-danger/25 bg-danger-soft p-2.5 text-[12.5px] text-danger">
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="px-1.5 pb-1.5">
+            <div className="space-y-1 rounded-md border border-danger/25 bg-danger-soft p-2.5 text-[12.5px] text-danger">
               {messages.map((m, i) => (
                 <div key={i} className="flex items-start justify-between gap-2">
                   <span>{m.text}</span>

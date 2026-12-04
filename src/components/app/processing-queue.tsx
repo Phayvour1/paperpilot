@@ -11,9 +11,9 @@ import { EmptyState, FlagChips, StatusBadge } from "./bits";
 
 const STAGES: { key: ProcessingStage; label: string; progress: number }[] = [
   { key: "uploading", label: "Queued", progress: 8 },
-  { key: "classifying", label: "Classifying", progress: 32 },
-  { key: "extracting", label: "Extracting fields", progress: 66 },
-  { key: "validating", label: "Validating", progress: 90 },
+  { key: "classifying", label: "Identifying document type", progress: 32 },
+  { key: "extracting", label: "Reading fields and line items", progress: 66 },
+  { key: "validating", label: "Checking totals and duplicates", progress: 90 },
 ];
 
 function progressOf(doc: DocumentView) {
@@ -38,11 +38,11 @@ export function ProcessingQueue({ docs }: { docs: DocumentView[] }) {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-border bg-surface shadow-soft">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-        <div>
-          <div className="text-[15px] font-semibold tracking-tight">Processing queue</div>
-          <div className="text-[12.5px] text-muted">{active ? `${active} document${active > 1 ? "s" : ""} in flight` : docs.length ? "All caught up" : "Nothing uploaded this session"}</div>
+    <div className="flex h-full flex-col rounded-lg border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+        <div className="flex items-baseline gap-2">
+          <div className="text-[13.5px] font-semibold">Just uploaded</div>
+          <div className="text-[12.5px] text-muted">{active ? `${active} being read` : docs.length ? "All read" : "Nothing yet"}</div>
         </div>
         {active > 0 && (
           <span className="relative flex size-2.5">
@@ -52,19 +52,19 @@ export function ProcessingQueue({ docs }: { docs: DocumentView[] }) {
         )}
       </div>
       {docs.length === 0 ? (
-        <EmptyState icon={Inbox} title="Your queue is empty">
-          Drop files on the left or process the sample set to watch extraction happen live.
+        <EmptyState icon={Inbox} title="Nothing uploaded yet">
+          Files you upload appear here while they are read.
         </EmptyState>
       ) : (
-        <ul className="max-h-[340px] flex-1 divide-y divide-border overflow-y-auto">
+        <ul className="grid max-h-[300px] flex-1 divide-y divide-border/70 overflow-y-auto">
           <AnimatePresence initial={false}>
             {docs.map((doc) => {
               const done = !["queued", "processing"].includes(doc.status);
               const Icon = doc.mimeType === "application/pdf" ? FileText : FileImage;
               return (
-                <motion.li key={doc.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="px-5 py-3">
+                <motion.li key={doc.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="px-4 py-2.5">
                   <div className="flex items-center gap-3">
-                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", done ? "bg-surface-2 text-muted" : "bg-primary-soft text-primary")}>
+                    <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md", done ? "bg-surface-2 text-muted" : "bg-primary-soft text-primary")}>
                       {done && doc.status !== "failed" ? <Check className="size-4 text-success" /> : <Icon className="size-4" />}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -72,9 +72,9 @@ export function ProcessingQueue({ docs }: { docs: DocumentView[] }) {
                         <span className="truncate text-[13.5px] font-medium">{doc.fileName}</span>
                         <StatusBadge status={doc.status} />
                       </div>
-                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-2">
+                      <div className={cn("mt-1.5 h-0.5 overflow-hidden bg-surface-2", done && "hidden")}>
                         <motion.div
-                          className={cn("h-full rounded-full", doc.status === "failed" ? "bg-danger" : done ? "bg-success" : "bg-primary")}
+                          className={cn("h-full", doc.status === "failed" ? "bg-danger" : done ? "bg-success" : "bg-primary")}
                           initial={false}
                           animate={{ width: `${progressOf(doc)}%` }}
                           transition={{ duration: 0.6, ease: "easeOut" }}

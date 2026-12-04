@@ -21,6 +21,10 @@ export class HttpError extends Error {
 export async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
   const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (res.status === 401) {
+    // Session expired or signed out in another tab: back to sign-in, then return here.
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }
   if (!res.ok) throw new HttpError((body as { error?: string } | null)?.error ?? `Request failed (${res.status})`, res.status);
   return body as T;
 }

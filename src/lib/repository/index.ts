@@ -1,17 +1,22 @@
 import "server-only";
-import path from "node:path";
-import { config } from "../config";
-import { JsonFileRepository } from "./json-repository";
+import { buildEmptyWorkspace, buildSeed } from "../samples/seed";
+import { workspaceStore } from "./stores";
 import type { Repository } from "./types";
+import { WorkspaceRepository } from "./workspace-repository";
 
-const globalForRepo = globalThis as unknown as { __paperpilotRepo?: Repository };
+const globalForRepo = globalThis as unknown as { __ppRepos?: Map<string, Repository> };
+const repos = (globalForRepo.__ppRepos ??= new Map());
 
-/** Process-wide singleton (survives hot reloads and is shared across route bundles). */
-export function getRepository(): Repository {
-  if (!globalForRepo.__paperpilotRepo) {
-    globalForRepo.__paperpilotRepo = new JsonFileRepository(path.join(config.dataDir, "db.json"));
+export const isSampleWorkspace = (workspace: string) => workspace.startsWith("sample-");
+
+/** The repository for one workspace. Sample workspaces start seeded; real ones start empty. */
+export function getRepository(workspace: string): Repository {
+  let repo = repos.get(workspace);
+  if (!repo) {
+    repo = new WorkspaceRepository(workspace, workspaceStore(), isSampleWorkspace(workspace) ? buildSeed : buildEmptyWorkspace);
+    repos.set(workspace, repo);
   }
-  return globalForRepo.__paperpilotRepo;
+  return repo;
 }
 
 export type { Repository } from "./types";

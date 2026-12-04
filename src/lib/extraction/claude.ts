@@ -107,7 +107,7 @@ async function callStructured<S extends z.ZodType>(
       // Typed API errors (auth, rate limit, overload…) are not output problems — surface them.
       // The SDK has already retried 429/5xx/connection errors with backoff.
       if (error instanceof Anthropic.AuthenticationError) throw new ExtractionError("The Anthropic API key was rejected.");
-      if (error instanceof Anthropic.RateLimitError) throw new ExtractionError("Anthropic rate limit reached — try again shortly.", true);
+      if (error instanceof Anthropic.RateLimitError) throw new ExtractionError("The reading service is busy. Try again shortly.", true);
       if (error instanceof Anthropic.BadRequestError) throw new ExtractionError(`The document could not be processed: ${error.message}`);
       if (error instanceof Anthropic.APIError) throw new ExtractionError(`Anthropic API error (${error.status ?? "network"}).`, true);
       if (error instanceof ExtractionError) throw error;
